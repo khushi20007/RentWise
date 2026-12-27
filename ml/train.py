@@ -71,6 +71,22 @@ def export_tree(tree, node =0):
     return [int(tree.feature[node]), float(tree.threshold[node]),
             export_tree(tree, tree.children_left[node]), export_tree(tree,tree.children_right[node])]
 
+def validate_export(result, x_test, pred):
+    def walk(node,row):
+        while isinstance(node, list):
+            col, threshold, left, right = node
+            node = left if float(row[col]) <= threshold else right
+        return node
+
+    trees=result["trees"]
+    assert len(trees) == 48
+    assert all(sum(row[2] for row in rows) == result["n"] for rows in result["stats"])
+    exported = np.exp([
+        sum(walk(t, row) for t in trees) / len(trees)
+        for row in x_test.astype(np.float32)
+    ])
+    np.testing.assert_allclose(exported, pred, rtol=1e-6)
+    print("Verified exported predictions",len(pred))
 
 def train(data):
     d = prepare_data(data)
@@ -104,9 +120,17 @@ def train(data):
         importance=importance, median_error=median_error,
         trees=[export_tree(t.tree_) for t in forest.estimators_]
     )
+    result["stats"] = []
+    for col in ["location","bhk","furn"]:
+        rows = [[str(key), int(group.rent.median()), len(group)]
+                for key, group in d.groupby(col)]
+        result["stats"].append(rows)
+    print("Chart groups", [len(rows) for rows in result["stats"]])
     dest = ROOT / "static" / "model.json"
     dest.parent.mkdir(exist_ok=True)
     dest.write_text(json.dumps(result, separators=(",",":"),allow_nan=False), encoding="utf-8")
+    saved = json.loads(dest.read_text(encoding="utf-8"))
+    validate_export(saved, x[b], pred)
     print("Saved", dest)
     return result
 
