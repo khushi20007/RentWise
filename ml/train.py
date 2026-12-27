@@ -2,6 +2,7 @@
 from pathlib import Path
 from sklearn.linear_model import LinearRegression
 from sklearn.ensemble import RandomForestRegressor
+from sklearn.metrics import mean_absolute_error, root_mean_squared_error, r2_score
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import GroupShuffleSplit
@@ -55,6 +56,13 @@ def encode(d, rates):
     linear_x = np.column_stack([x[:, :4], x[:, 5:], locations])
     return x, linear_x, d.rent.to_numpy()
 
+def evaluate(actual, predictions):
+    return[
+        round(mean_absolute_error(actual, predictions)),
+        round(root_mean_squared_error(actual, predictions)),
+        round(r2_score(actual,predictions),3)
+    ]
+
 
 def train(data):
     d = prepare_data(data)
@@ -71,6 +79,8 @@ def train(data):
     forest.fit(x[a],np.log(target[a]))
     pred = np.exp(forest.predict(x[b]))
     print("Trees", len(forest.estimators_),"Predictions",len(pred))
+    scores = [evaluate(actual, linear_pred), evaluate(actual, pred)]
+    print("MAE / RMSE/ R2 ",scores)
 
 
 if __name__ == "__main__":
