@@ -110,7 +110,33 @@ def split_data(d):
 
     return train_idx, test_idx
 
+# Locality-based feature engineering
+def calculate_locality_rates(d, train_idx):
 
+    # Select training records only
+    train_data = d.iloc[train_idx].copy()
+
+    # Calculate rent per square foot
+    train_data["rent_per_sqft"] = (
+        train_data["rent"] / train_data["area"]
+    )
+
+    # Calculate median rent per square foot
+    rates = (
+        train_data.groupby("location")
+        ["rent_per_sqft"]
+        .median()
+    )
+
+    # Get all unique locality names
+    names = sorted(d["location"].unique())
+
+    # Verify every locality exists in training data
+    assert set(rates.index) == set(names)
+
+    return rates, names
+
+# Main execution
 # Main execution
 if __name__ == "__main__":
 
@@ -118,12 +144,10 @@ if __name__ == "__main__":
 
     d = prepare_data(data)
 
-    # Separate features and target
     X = d.drop(columns=["rent"])
 
     y = d["rent"]
 
-    # Split dataset
     train_idx, test_idx = split_data(d)
 
     X_train = X.iloc[train_idx]
@@ -132,31 +156,38 @@ if __name__ == "__main__":
     y_train = y.iloc[train_idx]
     y_test = y.iloc[test_idx]
 
-    # Display dataset splitting results
+    # Calculate locality rates
+    rates, names = calculate_locality_rates(
+        d, train_idx
+    )
+
     print("\nDATASET SPLITTING")
 
-    print("Total Records:", len(d))
+    print("Training Records:", len(train_idx))
+    print("Testing Records:", len(test_idx))
 
-    print("\nTRAINING DATA")
-    print("X_train:", X_train.shape)
-    print("y_train:", y_train.shape)
+    print("\nLOCALITY FEATURE ENGINEERING")
 
-    print("\nTESTING DATA")
-    print("X_test:", X_test.shape)
-    print("y_test:", y_test.shape)
+    print("Total Localities:", len(names))
 
-    print("\nSPLIT PERCENTAGE")
+    print("\nTop 10 Expensive Localities")
 
     print(
-        "Training:",
-        round(len(X_train) / len(d) * 100, 2),
-        "%"
+        rates.sort_values(
+            ascending=False
+        ).head(10).round(2)
+    )
+
+    print("\nSample Locality Rates")
+
+    print(
+        "Bandra West:",
+        round(rates["Bandra West"], 2)
     )
 
     print(
-        "Testing:",
-        round(len(X_test) / len(d) * 100, 2),
-        "%"
+        "Virar West:",
+        round(rates["Virar West"], 2)
     )
 
-    print("\nDataset split successfully!")
+    print("\nLocality rates calculated successfully!")
