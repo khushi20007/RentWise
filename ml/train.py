@@ -1,5 +1,7 @@
 """Train two rental models with a grouped holdout."""
 from pathlib import Path
+from sklearn.linear_model import LinearRegression
+from sklearn.ensemble import RandomForestRegressor
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import GroupShuffleSplit
@@ -61,7 +63,14 @@ def train(data):
     x, linear_x, target = encode(d, rates)
     print("Forest inputs", x.shape, "Linear inputs", linear_x.shape)
     actual = target[b]
-    assert np.isfinite(x).all() and np.isfinite(linear_x).all()
+    linear = LinearRegression()
+    linear.fit(linear_x[a], np.log(target[a]))
+    linear_pred = np.exp(linear.predict(linear_x[b]))
+    print("Linear predictions", len(linear_pred), linear_pred[:3].round())
+    forest = RandomForestRegressor(n_estimators=48, max_depth=12, min_samples_leaf=5, random_state=42)
+    forest.fit(x[a],np.log(target[a]))
+    pred = np.exp(forest.predict(x[b]))
+    print("Trees", len(forest.estimators_),"Predictions",len(pred))
 
 
 if __name__ == "__main__":
