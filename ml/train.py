@@ -1,4 +1,5 @@
 """Train two rental models with a grouped holdout."""
+import json
 from pathlib import Path
 from sklearn.linear_model import LinearRegression
 from sklearn.ensemble import RandomForestRegressor
@@ -63,6 +64,13 @@ def evaluate(actual, predictions):
         round(r2_score(actual,predictions),3)
     ]
 
+def export_tree(tree, node =0):
+    """Each branch stores column, threshold, left and right. Leaves hold log rent"""
+    if tree.feature[node] < 0:
+        return round(float(tree.value[node,0,0]), 7)
+    return [int(tree.feature[node]), float(tree.threshold[node]),
+            export_tree(tree, tree.children_left[node]), export_tree(tree,tree.children_right[node])]
+
 
 def train(data):
     d = prepare_data(data)
@@ -74,13 +82,33 @@ def train(data):
     linear = LinearRegression()
     linear.fit(linear_x[a], np.log(target[a]))
     linear_pred = np.exp(linear.predict(linear_x[b]))
+
     print("Linear predictions", len(linear_pred), linear_pred[:3].round())
     forest = RandomForestRegressor(n_estimators=48, max_depth=12, min_samples_leaf=5, random_state=42)
     forest.fit(x[a],np.log(target[a]))
     pred = np.exp(forest.predict(x[b]))
+
     print("Trees", len(forest.estimators_),"Predictions",len(pred))
     scores = [evaluate(actual, linear_pred), evaluate(actual, pred)]
+
     print("MAE / RMSE/ R2 ",scores)
+    median_error = round(float(np.median(abs(actual - pred))))
+    weights = forest.feature_importances_
+    importance = [*weights[:5], sum(weights[5:])]
+    print("Linear MAE minus forest MAE", scores[0][0] - scores[1][0])
+    print("Forest median absolute error", median_error)
+    print("Grouped importance", np.round(importance, 3))
+    result = dict(
+        cities=names, furn=FURN, rates=[rates[c] for c in names],
+        scores=scores, n=len(d), train=len(a), test=len(b),
+        importance=importance, median_error=median_error,
+        trees=[export_tree(t.tree_) for t in forest.estimators_]
+    )
+    dest = ROOT / "static" / "model.json"
+    dest.parent.mkdir(exist_ok=True)
+    dest.write_text(json.dumps(result, separators=(",",":"),allow_nan=False), encoding="utf-8")
+    print("Saved", dest)
+    return result
 
 
 if __name__ == "__main__":
