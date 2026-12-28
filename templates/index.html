@@ -127,6 +127,7 @@
                   <div><span>Model</span><b id="range"></b></div>
                   <div><span>Per sq ft</span><b id="rate"></b></div>
                 </div>
+                
               </article>
               <section>
                 <h2>Asking Rent Checker</h2>
@@ -144,7 +145,43 @@
             </aside>
           </div>
         </div>
+        
+        <div hidden id="market">
+                  <h1> Market <em> insights</em></h1>
+                  <p>
+                    Explore the median monthly asking rent across
+                    <span id="totalCount"></span>
+                    apartment records from the 2023 Mumbai dataset release.
+    
+                  </p>
+                  <section>
+                    <div class="row">
+                      <h2> Median monthly rent</h2>
+                      <select aria-label="Group listings by" id="group">
+                        <option> Locality </option>
+                        <option> BHK </option>
+                        <option> Furnishing</option>
+                      </select>
+                    </div>
+                    <input
+                    type="search"
+                    id="filter"
+                    aria-label="Filter localities"
+                    placeholder="Search localities, e.g. Andheri"
+                    />
+                    <div hidden id="compare">
+                      <h1> Compare <em> properties </em></h1>
+                      <p>
+                        Property A follows the Home form. Change either property to compare 
+                        monthly estimates from historical data.
+                      </p>
+                      <div class="pair" id="pair"></div>
+                      <output id="gap"></output>
+                    </div>
+                  </section>
+                </div>
         <footer>
+
           Historical demo ·
           <a
             href="https://www.kaggle.com/datasets/harshalhonde/property-rental-listings-dataset"
