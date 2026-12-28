@@ -14,3 +14,13 @@ def validate_home(model,home):
             raise ValueError(f'{key} must be a whole number from {low} to {high}.')
     if home.get('locality') not in model['cities'] or home.get('furnishing') not in model['furn']:
         raise ValueError('choose a supported locality and furnishing')
+
+def make_features(model,home):
+    validate_home(model, home)
+    rate = model['rates'][model['cities'].index(home['locality'])]
+    values = [math.log(home['area']), home['bhk'],home['bathrooms'], home['floor'],rate,
+              *[int(home['furnishing'] == level) for level in model['furn']]]
+    # sklearn evaluates the threshold against float32 input features.
+    features = unpack('8f', pack('8f', *values))
+    return features
+    
