@@ -19,4 +19,10 @@ def home():
 def health():
     return {'status': 'ok', 'records': model['n'], 'localities': len(model['cities'])}
 
-
+@app.post('/api/predict')
+def estimate():
+    try:
+        price = predict(model, request.get_json(silent=True))
+    except ValueError as exc:
+        return {'error': str(exc)},400
+    return {'monthly_rent_inr':price, 'dataset_release': 2023}
