@@ -90,6 +90,58 @@
                 </p>
               </details>
             </section>
+            <aside>
+              <article>
+                <svg viewBox="0 0 180 154" aria-hidden="true">
+                  <defs>
+                    <pattern
+                      id="win"
+                      width="15"
+                      height="18"
+                      patternUnits="userSpaceOnUse"
+                    >
+                      <rect width="7" height="10" fill="#b73c51" />
+                    </pattern>
+                  </defs>
+                  <circle cx="106" cy="59" r="39" fill="#ffd166" />
+                  <path d="M0 154L70 98 108 119 180 66V154" fill="#f97d69" />
+                  <path d="M82 154V51L121 35V154" fill="#fff3db" />
+                  <path d="M121 35L149 48V154H121" fill="#ffba98" />
+                  <path d="M87 154V58L117 47V154" fill="url(#win)" />
+                  <path d="M138 154V87H180V154" fill="#ffd166" />
+                  <path d="M145 154V92H180V154" fill="url(#win)" />
+                  <path d="M46 154V101H94V154" fill="#ffceae" />
+                  <path d="M54 154V106H90V154" fill="url(#win)" />
+                  <path
+                    d="M22 154Q40 124 74 147Q102 112 129 144Q158 125 180 136V154"
+                    fill="#c23e4b"
+                  />
+                </svg>
+                <div>
+                  <span>Monthly rent · historical</span>
+                  <div id="rent" aria-live="polite"></div>
+                  <span id="locationName"></span>
+                </div>
+                <div id="support"></div>
+                <div id="details">
+                  <div><span>Model</span><b id="range"></b></div>
+                  <div><span>Per sq ft</span><b id="rate"></b></div>
+                </div>
+              </article>
+              <section>
+                <h2>Asking Rent Checker</h2>
+                <p>Compare a landlord’s quote with the historical estimate.</p>
+                <label
+                  >Asking rent (₹ / month)<input
+                    type="number"
+                    id="quote"
+                    value="46000"
+                    placeholder="Enter an amount"
+                    min="1"
+                    max="10000000" /></label
+                ><output id="comparison"></output>
+              </section>
+            </aside>
           </div>
         </div>
         <footer>
