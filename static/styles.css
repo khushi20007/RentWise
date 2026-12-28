@@ -149,3 +149,81 @@ legend {
 .options input:focus-visible + span {
   outline: 2px solid #c23e4b;
 }
+article {
+  background: #c23e4b;
+  color: white;
+  position: relative;
+  overflow: hidden;
+  border: none;
+  padding-bottom: 21px;
+}
+article svg {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 42%;
+  height: 154px;
+}
+article div {
+  position: relative;
+}
+#rent {
+  font-size: clamp(32px, 4vw, 48px);
+  letter-spacing: -2px;
+  margin: 12px 0 5px;
+  font-weight: bold;
+}
+article span {
+  font-size: 14px;
+  color: #ffffff;
+}
+#details {
+  margin-top: 25px;
+  border-top: 1px solid #ffffff40;
+  padding-top: 18px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+b {
+  display: block;
+  margin-top: 6px;
+  font-size: 17px;
+}
+aside {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+aside section {
+  padding: 23px 26px;
+}
+aside p {
+  font-size: 14px;
+  margin: 7px 0 15px;
+}
+output {
+  display: block;
+  margin-top: 13px;
+  padding: 13px;
+  background: #ffede4;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+footer {
+  font-size: 13px;
+  color: #70565b;
+  margin: 20px 0 40px;
+  line-height: 1.6;
+}
+summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+details {
+  margin-top: 18px;
+}
+details p {
+  margin: 8px 0;
+}
