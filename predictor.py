@@ -23,4 +23,14 @@ def make_features(model,home):
     # sklearn evaluates the threshold against float32 input features.
     features = unpack('8f', pack('8f', *values))
     return features
+
+def predict(model, home):
+    features = make_features(model, home)
+    total = 0
+    for node in model['trees']:
+        while isinstance(node, list):
+            column, threshold, left, right = node
+            node = left if features[column] <= threshold else right
+        total += node
+    return 100 * math.floor(math.exp(total / len(model['trees'])) / 100 + .5)
     
