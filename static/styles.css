@@ -1,0 +1,151 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #fff8f5;
+  color: #292d42;
+  font:
+    15px "Segoe UI",
+    Arial,
+    sans-serif;
+}
+main,
+nav {
+  width: min(1080px, 92%);
+  margin: auto;
+}
+header {
+  background: white;
+  border-bottom: 1px solid #ffe2d8;
+}
+nav,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+nav {
+  height: 74px;
+}
+strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 24px;
+  letter-spacing: -1px;
+}
+small {
+  background: #ffede4;
+  color: #96372c;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-weight: bold;
+}
+h1 {
+  font-size: clamp(33px, 4vw, 50px);
+  letter-spacing: -2px;
+  margin: 42px 0 8px;
+}
+p {
+  color: #70565b;
+  line-height: 1.5;
+  margin: 5px 0 26px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 1.22fr 1fr;
+  gap: 22px;
+}
+section,
+article {
+  background: white;
+  border-radius: 22px;
+  padding: 28px;
+  border: 1px solid #ffe2d8;
+}
+h2 {
+  font-size: 21px;
+  letter-spacing: -0.6px;
+  margin: 0;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  color: #c23e4b;
+  font-weight: bold;
+  padding: 6px;
+}
+form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px 16px;
+  margin-top: 26px;
+}
+label,
+fieldset {
+  font-size: 14px;
+  font-weight: 600;
+  min-width: 0;
+}
+input,
+select {
+  display: block;
+  border: 1px solid #f4d7ce;
+  background: #fffdfb;
+  border-radius: 10px;
+  width: 100%;
+  height: 46px;
+  margin-top: 9px;
+  padding: 0 12px;
+  font-size: 15px;
+  font-weight: 400;
+}
+fieldset {
+  grid-column: 1/-1;
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+legend {
+  padding: 0;
+  margin-bottom: 9px;
+}
+.options {
+  display: flex;
+  gap: 8px;
+}
+.options label {
+  flex: 1;
+  text-align: center;
+  position: relative;
+}
+.options input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.options span {
+  display: block;
+  padding: 13px 0;
+  border: 1px solid #f4d7ce;
+  border-radius: 10px;
+}
+.options input:checked + span {
+  background: #c23e4b;
+  color: #ffffff;
+  border-color: #ff6b6b;
+}
+.options input:focus-visible + span {
+  outline: 2px solid #c23e4b;
+}
