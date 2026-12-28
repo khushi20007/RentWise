@@ -127,7 +127,6 @@
                   <div><span>Model</span><b id="range"></b></div>
                   <div><span>Per sq ft</span><b id="rate"></b></div>
                 </div>
-                
               </article>
               <section>
                 <h2>Asking Rent Checker</h2>
@@ -145,43 +144,97 @@
             </aside>
           </div>
         </div>
-        
-        <div hidden id="market">
-                  <h1> Market <em> insights</em></h1>
-                  <p>
-                    Explore the median monthly asking rent across
-                    <span id="totalCount"></span>
-                    apartment records from the 2023 Mumbai dataset release.
-    
-                  </p>
-                  <section>
-                    <div class="row">
-                      <h2> Median monthly rent</h2>
-                      <select aria-label="Group listings by" id="group">
-                        <option> Locality </option>
-                        <option> BHK </option>
-                        <option> Furnishing</option>
-                      </select>
-                    </div>
-                    <input
-                    type="search"
-                    id="filter"
-                    aria-label="Filter localities"
-                    placeholder="Search localities, e.g. Andheri"
-                    />
-                    <div hidden id="compare">
-                      <h1> Compare <em> properties </em></h1>
-                      <p>
-                        Property A follows the Home form. Change either property to compare 
-                        monthly estimates from historical data.
-                      </p>
-                      <div class="pair" id="pair"></div>
-                      <output id="gap"></output>
-                    </div>
-                  </section>
-                </div>
-        <footer>
 
+        <div hidden id="market">
+          <h1>Market <em>insights</em></h1>
+          <p>
+            Explore the median monthly asking rent across
+            <span id="totalCount"></span> apartment records from the 2023 Mumbai
+            dataset release.
+          </p>
+          <section>
+            <div class="row">
+              <h2>Median monthly rent</h2>
+              <select aria-label="Group listings by" id="group">
+                <option>Locality</option>
+                <option>BHK</option>
+                <option>Furnishing</option>
+              </select>
+            </div>
+            <input
+              type="search"
+              id="filter"
+              aria-label="Filter localities"
+              placeholder="Search localities, e.g. Virar or Andheri"
+            />
+            <div id="bars"></div>
+            <p id="note"></p>
+          </section>
+        </div>
+        <div hidden id="compare">
+          <h1>Compare <em>properties</em></h1>
+          <p>
+            Property A follows the Home form. Change either property to compare
+            monthly estimates from historical data.
+          </p>
+          <div class="pair" id="pair"></div>
+          <output id="gap"></output>
+        </div>
+        <div hidden id="models">
+          <h1>Model <em>insights</em></h1>
+          <p>
+            Both models learned from <span id="trainingCount"></span> listings.
+            We tested them on the same <span id="testCount"></span> unseen
+            records from the same release.
+          </p>
+          <div class="pair">
+            <section>
+              <h2>Test results</h2>
+              <p>Lower error is better. Higher R² means a closer fit.</p>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Metric</th>
+                    <th>Linear regression</th>
+                    <th>Random forest</th>
+                  </tr>
+                </thead>
+                <tbody id="metrics"></tbody>
+              </table>
+              <output>Random Forest had the smaller average error.</output>
+              <p>
+                Half of the forest’s test predictions were within
+                <span id="error"></span> of the listed rent. Larger misses pull
+                up the average error.
+              </p>
+              <details>
+                <summary>How was the test run?</summary>
+                <p>
+                  We grouped identical input combinations before an 80/20 random
+                  split (seed 42). Linear regression used separate locality
+                  indicators. The forest used each locality’s training median
+                  rent per sq ft. Both models used log area and log rent, with
+                  predictions converted back to rupees. MAE averages the
+                  absolute errors. RMSE gives larger errors more weight. Neither
+                  metric measures performance on current listings.
+                </p>
+              </details>
+            </section>
+            <section>
+              <h2>What the forest used</h2>
+              <p>
+                Share of the total impurity decrease from tree splits, grouped
+                by input.
+              </p>
+              <div id="weights"></div>
+              <p>
+                These percentages describe model behaviour. They do not measure
+                how much each feature changes rent.
+              </p>
+            </section>
+          </div>
+        </div>
+        <footer>
           Historical demo ·
           <a
             href="https://www.kaggle.com/datasets/harshalhonde/property-rental-listings-dataset"
