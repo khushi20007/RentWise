@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>RentWise • Mumbai • Rent estimator</title>
+  <link rel="stylesheet" href="static/styles.css" />
+  <script defer src="static/app.js"></script>
+  <body>
+    <div id="notice" role="status">Loading the Mumbai model…</div>
+    <div id="app" hidden>
+      <header>
+        <nav>
+          <strong
+            ><svg width="34" height="34" viewBox="0 0 34 34">
+              <rect width="34" height="34" rx="10" fill="#ff6b6b" />
+              <path
+                d="M7 16L17 7L27 16V26H20V18H14V26H7Z"
+                fill="#ffffff"
+              /></svg
+            >RentWise</strong
+          >
+          <div>
+            <a href="#home">Home</a><a href="#market">Market Insights</a
+            ><a href="#compare">Compare</a><a href="#models">Model Insights</a>
+          </div>
+          <small>Mumbai · 2023 release</small>
+        </nav>
+      </header>
+      <main>
+        <div id="home">
+          <h1>What’s the <em>rent?</em></h1>
+          <p>
+            Explore Mumbai and nearby suburbs with the 2023 dataset release.
+            Listing dates are unknown. These estimates are historical.
+          </p>
+          <div class="layout">
+            <section>
+              <div class="row">
+                <h2>Property details</h2>
+                <button id="reset">↻ Reset</button>
+              </div>
+              <form id="property">
+                <label>Locality<select id="city"></select></label>
+                <fieldset>
+                  <legend>Bedrooms (BHK)</legend>
+                  <div class="options" id="beds"></div>
+                </fieldset>
+                <label
+                  >Area (sq ft)<input
+                    id="area"
+                    type="number"
+                    required
+                    min="100"
+                    max="9500"
+                    value="850"
+                /></label>
+                <label
+                  >Bathrooms<select id="bath">
+                    <option>1</option>
+                    <option selected>2</option>
+                    <option>3</option>
+                    <option>4</option>
+                  </select></label
+                >
+                <label
+                  >Furnishing<select id="furn">
+                    <option>Unfurnished</option>
+                    <option selected>Semi-furnished</option>
+                    <option>Furnished</option>
+                  </select></label
+                >
+                <label
+                  >Floor<input
+                    id="floor"
+                    type="number"
+                    required
+                    min="0"
+                    max="77"
+                    value="5"
+                /></label>
+              </form>
+              <details>
+                <summary>What does this estimate cover?</summary>
+                <p>
+                  A Random Forest uses six inputs. Each locality is represented
+                  by its median rent per square foot from training listings. Use
+                  the listed area in sq ft. Ground floor is 0. Unusual property
+                  combinations may have little data behind them.
+                </p>
+              </details>
+            </section>
+          </div>
+        </div>
+        <footer>
+          Historical demo ·
+          <a
+            href="https://www.kaggle.com/datasets/harshalhonde/property-rental-listings-dataset"
+            target="_blank"
+            rel="noopener"
+            >Harshal H · Property Rental Listings Dataset</a
+          >
+          · Magicbricks via Kaggle, August 2023 release ·
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+          We extracted locality labels from titles, parsed prices and floor
+          numbers, treated area code 12800 as sq ft, excluded incomplete or
+          out-of-range apartment records, removed repeated feature and rent
+          combinations and kept labels with 30+ examples. Estimates cannot
+          establish a fair price today.
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>
