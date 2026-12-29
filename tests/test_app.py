@@ -17,3 +17,18 @@ class RentWiseTests(unittest.TestCase):
     def test_health(self):
         self.assertEqual(self.client.get('/health').json['records'], 13581)
 
+    def test_holdout(self):
+        self.assertEqual(model['train'] + model['test'], model['n'])
+        self.assertLess(model['scores'][1][0], model['scores'][0][0])
+        self.assertAlmostEqual(sum(model['importance']), 1)
+
+    def test_sample(self):
+        result = self.client.post('/api/predict', json=HOME)
+        self.assertEqual(result.json['monthly_rent_inr'], 65200)
+        self.assertEqual(predict(model, dict(HOME, locality='Virar West')), 12500)
+
+    def test_localities(self):
+        self.assertEqual(len(model['cities']), 97)
+        for city in model['cities']:
+            self.assertGreater(predict(model, dict(HOME, locality=city)), 0)
+
