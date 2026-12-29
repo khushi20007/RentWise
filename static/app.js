@@ -66,6 +66,52 @@ async function boot() {
   $("filter").oninput = market;
   $("group").onchange = market;
   market();
+  chart(
+    "weights",
+    D.importance.map((v, i) => [
+      ["Area","BHK", "Bathrooms","Floor","Locality","Furnishing"][i],
+      v,
+    ]),
+    (v) => (100 * v).toFixed(1) + "%",
+  );
+  $("metrics").innerHTML = ["MAE", "RMSE","R²"]
+  .map(
+    (k, i) =>
+      "<tr><th>" +
+    k + 
+    "</th>" +
+    D.scores
+    .map ((r) => "<td>" + (i === 2 ? r[i] : money(r[i])) + "</td>")
+    .join("") +
+    "</tr>" ,
+  )
+  .join("");
+  //Traverse each trees and averagee leaf predictions in log rupees.
+  function predict(x) {
+    let sum = 0;
+    for (let t of D.trees) {
+      while (Array.isArray(t)) t = t[v[t[0]] <= t[1] ? 2 : 3];
+      sum += t;
+    }
+    return Math.exp(sum / D.trees.length);
+  }
+  $("city").replaceChildren(
+    ...D.cities.map(
+      (x) => new Option(x,x, x === "Andheri West", x === "Andheri West"),
+    ),
+  );
+  $("beds").innerHTML = [1, 2, 3, 4, 5]
+  .map(
+    (n) =>
+      '<label><input type="radio" name="bhk" value="' +
+    n +
+    '" ' +
+    (n === 2 ? "checked" : "") +
+    "><span>" +
+    n +
+    "</span></label>",
+  )
+  .join("");
   $("notice").hidden = true;
   $("app").hidden = false;
 }
