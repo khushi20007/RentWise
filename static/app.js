@@ -66,28 +66,30 @@ async function boot() {
   $("filter").oninput = market;
   $("group").onchange = market;
   market();
+  
   chart(
     "weights",
     D.importance.map((v, i) => [
-      ["Area","BHK", "Bathrooms","Floor","Locality","Furnishing"][i],
+      ["Area", "BHK", "Bathrooms", "Floor", "Locality", "Furnishing"][i],
       v,
     ]),
     (v) => (100 * v).toFixed(1) + "%",
   );
-  $("metrics").innerHTML = ["MAE", "RMSE","R²"]
-  .map(
-    (k, i) =>
-      "<tr><th>" +
-    k + 
-    "</th>" +
-    D.scores
-    .map ((r) => "<td>" + (i === 2 ? r[i] : money(r[i])) + "</td>")
-    .join("") +
-    "</tr>" ,
-  )
-  .join("");
-  //Traverse each trees and averagee leaf predictions in log rupees.
+  $("metrics").innerHTML = ["MAE", "RMSE", "R²"]
+    .map(
+      (k, i) =>
+        "<tr><th>" +
+        k +
+        "</th>" +
+        D.scores
+          .map((r) => "<td>" + (i === 2 ? r[i] : money(r[i])) + "</td>")
+          .join("") +
+        "</tr>",
+    )
+    .join("");
+  // Traverse each tree and average leaf predictions in log rupees.
   function predict(x) {
+    const v = x.map(Math.fround);
     let sum = 0;
     for (let t of D.trees) {
       while (Array.isArray(t)) t = t[v[t[0]] <= t[1] ? 2 : 3];
@@ -97,21 +99,127 @@ async function boot() {
   }
   $("city").replaceChildren(
     ...D.cities.map(
-      (x) => new Option(x,x, x === "Andheri West", x === "Andheri West"),
+      (x) => new Option(x, x, x === "Andheri West", x === "Andheri West"),
     ),
   );
   $("beds").innerHTML = [1, 2, 3, 4, 5]
-  .map(
-    (n) =>
-      '<label><input type="radio" name="bhk" value="' +
-    n +
-    '" ' +
-    (n === 2 ? "checked" : "") +
-    "><span>" +
-    n +
-    "</span></label>",
-  )
-  .join("");
+    .map(
+      (n) =>
+        '<label><input type="radio" name="bhk" value="' +
+        n +
+        '" ' +
+        (n === 2 ? "checked" : "") +
+        "><span>" +
+        n +
+        "</span></label>",
+    )
+    .join("");
+  // Home and property A share inputs. Property B stays independent.
+  const fields = ["city", "area", "bath", "furn", "floor"];
+  for (const k of ["A", "B"]) {
+    const panel = document.createElement("section");
+    panel.innerHTML = "<h2>Property " + k + "</h2>";
+    const form = $("property").cloneNode(true);
+    form.id = k + "property";
+    form.querySelectorAll("[id]").forEach((el) => (el.id = k + el.id));
+    panel.append(form);
+    panel.insertAdjacentHTML(
+      "beforeend",
+      '<output id="' + k + 'out"></output>',
+    );
+    $("pair").append(panel);
+  }
+  $("Bcity").value = "Virar West";
+  function sync(a, b) {
+    for (const id of fields) $(b + id).value = $(a + id).value;
+    $(b + "property").bhk.value = $(a + "property").bhk.value;
+  }
+  function amount(k) {
+    const val = (id) => $(k + id).value,
+      f = $(k + "property");
+    if (!f.checkValidity()) return null;
+    return (
+      Math.round(
+        predict([
+          Math.log(+val("area")),
+          +f.bhk.value,
+          +val("bath"),
+          +val("floor"),
+          D.rates[$(k + "city").selectedIndex],
+          ...D.furn.map((_, i) => +(i === $(k + "furn").selectedIndex)),
+        ]) / 100,
+      ) * 100
+    );
+  }
+  function update() {
+    const a = amount(""),
+      b = amount("B"),
+      q = $("quote"),
+      o = $("comparison");
+    $("rent").textContent = a ? money(a) : "—";
+    $("locationName").textContent =
+      $("city").value + " · " + $("property").bhk.value + " BHK";
+    $("range").textContent = "Random Forest";
+    const count = D.stats[0].find((r) => r[0] === $("city").value)[2];
+    $("support").textContent =
+      count +
+      " records in " +
+      $("city").value +
+      (count < 50 ? " · Limited sample" : "");
+    $("rate").textContent = a ? money(a / +$("area").value) : "—";
+    const diff = q.value - a,
+      ok = a && q.value && q.checkValidity();
+    o.dataset.state = ok && diff ? (diff > 0 ? "above" : "below") : "neutral";
+    o.textContent = !a
+      ? "Use 100–9,500 sq ft and floors 0–77, in whole numbers."
+      : !ok
+        ? "Enter an asking rent from ₹1 to ₹1,00,00,000."
+        : !diff
+          ? "The quote matches the historical estimate."
+          : money(Math.abs(diff)) +
+            " " +
+            (diff > 0 ? "above" : "below") +
+            " the historical estimate (" +
+            ((Math.abs(diff) * 100) / a).toFixed(1) +
+            "%).";
+    for (const [k, v] of [
+      ["A", a],
+      ["B", b],
+    ])
+      $(k + "out").textContent = v
+        ? money(v) + " / month"
+        : "Use whole numbers for area (100–9,500) and floor (0–77).";
+    $("gap").textContent =
+      !a || !b
+        ? "Complete both properties to compare."
+        : a === b
+          ? "Both estimates are equal."
+          : "Property " +
+            (a < b ? "A" : "B") +
+            " is " +
+            money(Math.abs(a - b)) +
+            " lower per month, or " +
+            money(Math.abs(a - b) * 12) +
+            " over a year.";
+  }
+  for (const k of ["", "A", "B"]) {
+    const f = $(k + "property");
+    f.onsubmit = (e) => e.preventDefault();
+    f.oninput = () => {
+      if (k !== "B") sync(k, k ? "" : "A");
+      update();
+    };
+  }
+  $("quote").oninput = update;
+  $("reset").onclick = () => {
+    $("property").reset();
+    $("quote").value = "46000";
+    sync("", "A");
+    update();
+  };
+  sync("", "A");
+  update();
+
   $("notice").hidden = true;
   $("app").hidden = false;
 }
